@@ -1,0 +1,42 @@
+function AlbumCard({ album }) {
+    return (
+        <div
+            style={{
+                width: '160px',
+                marginRight: '16px',
+                display: 'inline-block',
+                verticalAlign: 'top',
+            }}
+        >
+            <div
+                style={{
+                    width: '160px',
+                    height: '160px',
+                    backgroundColor: '#333',
+                    borderRadius: '6px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#888',
+                    overflow: 'hidden',
+                }}
+            >
+                {album.cover_image ? (
+                    <img
+                        src={album.cover_image}
+                        alt={album.title}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                    />
+                ) : (
+                    'Kapak Yok'
+                )}
+            </div>
+            <div style={{ marginTop: '8px', fontWeight: 'bold', fontSize: '14px' }}>
+                {album.title}
+            </div>
+            <div style={{ fontSize: '12px', color: '#aaa' }}>{album.artist_name}</div>
+        </div>
+    );
+}
+
+export default AlbumCard;
