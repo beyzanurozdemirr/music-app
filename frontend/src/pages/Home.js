@@ -5,7 +5,6 @@ import { useAuth } from '../context/AuthContext';
 import SongCard from '../components/SongCard';
 import AlbumCard from '../components/AlbumCard';
 import ArtistCard from '../components/ArtistCard';
-import { Link } from 'react-router-dom';
 
 function Home() {
     const [songs, setSongs] = useState([]);
