@@ -22,7 +22,7 @@ class ArtistViewSet(viewsets.ModelViewSet):
 
 class AlbumViewSet(viewsets.ModelViewSet):
     """Albümler için CRUD işlemleri."""
-    queryset = Album.objects.all()
+    queryset = Album.objects.select_related('artist')
     serializer_class = AlbumSerializer
     permission_classes = [IsAdminOrReadOnly]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
@@ -30,7 +30,7 @@ class AlbumViewSet(viewsets.ModelViewSet):
     search_fields = ['title']
 class SongViewSet(viewsets.ModelViewSet):
     """Şarkılar için CRUD işlemleri + arama."""
-    queryset = Song.objects.all().order_by('order')
+    queryset = Song.objects.select_related('artist', 'album').order_by('order')
     serializer_class = SongSerializer
     permission_classes = [IsAdminOrReadOnly]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
@@ -43,7 +43,9 @@ class PlaylistViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         # Sadece giriş yapmış kullanıcının kendi playlist'lerini döndür
-        return Playlist.objects.filter(user=self.request.user)
+        return Playlist.objects.filter(user=self.request.user).prefetch_related(
+            'songs__artist', 'songs__album'
+        )
 
     def perform_create(self, serializer):
         # Yeni playlist oluşturulurken 'user' alanını otomatik olarak giriş yapan kullanıcı yap
@@ -80,7 +82,9 @@ class FavoriteViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
-        return Favorite.objects.filter(user=self.request.user)
+        return Favorite.objects.filter(user=self.request.user).select_related(
+            'song__artist', 'song__album'
+        )
 
     def perform_create(self, serializer):
         serializer.save(user=self.request.user)

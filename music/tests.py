@@ -83,3 +83,11 @@ class PlaylistTests(MusicAPITestCase):
     def test_other_users_playlist_is_hidden(self):
         self.client.force_authenticate(self.admin)
         self.assertEqual(self.client.get(f'/api/playlists/{self.playlist.id}/').status_code, 404)
+
+
+class QueryCountTests(MusicAPITestCase):
+    def test_song_list_uses_single_query(self):
+        for i in range(5):
+            self.create_song(f'Şarkı {i}')
+        with self.assertNumQueries(1):
+            self.client.get('/api/songs/')
