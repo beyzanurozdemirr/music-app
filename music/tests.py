@@ -1,7 +1,7 @@
 from django.contrib.auth.models import User
 from rest_framework.test import APITestCase
 
-from .models import Artist, Favorite, Song
+from .models import Artist, Favorite, Playlist, Song
 
 
 class MusicAPITestCase(APITestCase):
@@ -55,3 +55,31 @@ class FavoriteTests(MusicAPITestCase):
         self.client.force_authenticate(self.user)
         response = self.client.post('/api/favorites/', {'song_id': self.song.id})
         self.assertEqual(response.status_code, 201)
+
+
+class PlaylistTests(MusicAPITestCase):
+    def setUp(self):
+        super().setUp()
+        self.playlist = Playlist.objects.create(user=self.user, name='Listem')
+        self.client.force_authenticate(self.user)
+
+    def post(self, action, song_id):
+        return self.client.post(
+            f'/api/playlists/{self.playlist.id}/{action}/', {'song_id': song_id}, format='json'
+        )
+
+    def test_add_and_remove_song(self):
+        self.assertEqual(self.post('add_song', self.song.id).status_code, 200)
+        self.assertEqual(self.playlist.songs.count(), 1)
+        self.assertEqual(self.post('remove_song', self.song.id).status_code, 200)
+        self.assertEqual(self.playlist.songs.count(), 0)
+
+    def test_invalid_song_id_returns_404(self):
+        for action in ('add_song', 'remove_song'):
+            for song_id in ('abc', None, [1], 9999):
+                with self.subTest(action=action, song_id=song_id):
+                    self.assertEqual(self.post(action, song_id).status_code, 404)
+
+    def test_other_users_playlist_is_hidden(self):
+        self.client.force_authenticate(self.admin)
+        self.assertEqual(self.client.get(f'/api/playlists/{self.playlist.id}/').status_code, 404)

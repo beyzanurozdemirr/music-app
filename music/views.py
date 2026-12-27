@@ -57,7 +57,7 @@ class PlaylistViewSet(viewsets.ModelViewSet):
         song_id = request.data.get('song_id')
         try:
             song = Song.objects.get(id=song_id)
-        except Song.DoesNotExist:
+        except (Song.DoesNotExist, ValueError, TypeError):
             return Response({'error': 'Şarkı bulunamadı.'}, status=404)
         playlist.songs.add(song)
         return Response({'status': 'şarkı eklendi', 'song': song.title})
@@ -70,7 +70,7 @@ class PlaylistViewSet(viewsets.ModelViewSet):
         song_id = request.data.get('song_id')
         try:
             song = Song.objects.get(id=song_id)
-        except Song.DoesNotExist:
+        except (Song.DoesNotExist, ValueError, TypeError):
             return Response({'error': 'Şarkı bulunamadı.'}, status=404)
         playlist.songs.remove(song)
         return Response({'status': 'şarkı çıkarıldı', 'song': song.title})
