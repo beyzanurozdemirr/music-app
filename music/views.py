@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from django_filters.rest_framework import DjangoFilterBackend
 
 from .models import Artist, Album, Song, Playlist, Favorite
+from .permissions import IsAdminOrReadOnly
 from .serializers import (
     ArtistSerializer, AlbumSerializer, SongSerializer,
     PlaylistSerializer, FavoriteSerializer
@@ -14,7 +15,7 @@ class ArtistViewSet(viewsets.ModelViewSet):
     """Sanatçılar için CRUD (listele/getir/oluştur/güncelle/sil) işlemleri."""
     queryset = Artist.objects.all()
     serializer_class = ArtistSerializer
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+    permission_classes = [IsAdminOrReadOnly]
     filter_backends = [filters.SearchFilter]
     search_fields = ['name']
 
@@ -23,7 +24,7 @@ class AlbumViewSet(viewsets.ModelViewSet):
     """Albümler için CRUD işlemleri."""
     queryset = Album.objects.all()
     serializer_class = AlbumSerializer
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+    permission_classes = [IsAdminOrReadOnly]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ['artist']
     search_fields = ['title']
@@ -31,7 +32,7 @@ class SongViewSet(viewsets.ModelViewSet):
     """Şarkılar için CRUD işlemleri + arama."""
     queryset = Song.objects.all().order_by('order')
     serializer_class = SongSerializer
-    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+    permission_classes = [IsAdminOrReadOnly]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ['artist', 'album']
     search_fields = ['title', 'artist__name', 'album__title']
