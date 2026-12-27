@@ -1,7 +1,10 @@
 import { usePlayer } from '../context/PlayerContext';
 
 function Player() {
-    const { currentSong, isPlaying, progress, duration, volume, togglePlay, seek, setVolume } = usePlayer();
+    const {
+        currentSong, isPlaying, progress, duration, volume, hasNext, hasPrevious,
+        togglePlay, playNext, playPrevious, seek, setVolume,
+    } = usePlayer();
 
     // Şarkı seçilmemişse player'ı hiç gösterme
     if (!currentSong) return null;
@@ -28,11 +31,15 @@ function Player() {
                 <div style={{ fontSize: '12px', color: '#aaa' }}>{currentSong.artist_name}</div>
             </div>
 
-            {/* Orta: oynat/duraklat + ilerleme çubuğu */}
+            {/* Orta: önceki, oynat/duraklat, sonraki + ilerleme çubuğu */}
             <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <button onClick={togglePlay} style={{ marginBottom: '4px' }}>
-                    {isPlaying ? '⏸ Duraklat' : '▶ Oynat'}
-                </button>
+                <div style={{ display: 'flex', gap: '8px', marginBottom: '4px' }}>
+                    <button onClick={playPrevious} disabled={!hasPrevious} aria-label="Önceki şarkı">⏮</button>
+                    <button onClick={togglePlay}>
+                        {isPlaying ? '⏸ Duraklat' : '▶ Oynat'}
+                    </button>
+                    <button onClick={playNext} disabled={!hasNext} aria-label="Sonraki şarkı">⏭</button>
+                </div>
                 <div style={{ display: 'flex', alignItems: 'center', width: '100%', maxWidth: '500px' }}>
                     <span style={{ fontSize: '11px', width: '35px' }}>{formatTime(progress)}</span>
                     <input

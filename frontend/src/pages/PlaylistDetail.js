@@ -67,7 +67,7 @@ function PlaylistDetail() {
             {playlist.songs.map((song) => (
                 <div key={song.id} style={{ display: 'flex', alignItems: 'center' }}>
                     <div style={{ flex: 1 }}>
-                        <SongCard song={song} onPlay={playSong} />
+                        <SongCard song={song} onPlay={(selected) => playSong(selected, playlist.songs)} />
                     </div>
                     <button onClick={() => handleRemoveSong(song.id)} style={{ marginLeft: '8px' }}>
                         Çıkar

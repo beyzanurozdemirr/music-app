@@ -1,4 +1,4 @@
-import { createContext, useContext, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 
 const PlayerContext = createContext();
 
@@ -13,10 +13,28 @@ export function PlayerProvider({ children }) {
     const [progress, setProgress] = useState(0);   // saniye cinsinden, şu an nerede
     const [duration, setDuration] = useState(0);    // saniye cinsinden, toplam süre
     const [volume, setVolumeState] = useState(1);    // 0 ile 1 arası
+    const [queue, setQueue] = useState([]);          // şu an çalınan listedeki şarkılar
 
-    // Yeni bir şarkı çal
-    function playSong(song) {
-        const audio = audioRef.current;
+    const currentIndex = queue.findIndex((song) => song.id === currentSong?.id);
+    const previousSong = queue[currentIndex - 1];
+    const nextSong = queue[currentIndex + 1];
+
+    // Şarkı bitince sıradakine geç, sırada şarkı yoksa dur.
+    // Her render'da yenileniyor ki güncel sırayı kullansın.
+    useEffect(() => {
+        audioRef.current.onended = () => {
+            if (nextSong) {
+                startSong(nextSong);
+            } else {
+                setIsPlaying(false);
+                setProgress(0);
+            }
+        };
+    });
+
+    // Yeni bir şarkı çal. songList verilirse sonraki/önceki düğmeleri bu listede gezinir
+    function playSong(song, songList = [song]) {
+        setQueue(songList);
 
         // Eğer zaten aynı şarkı çalıyorsa, sadece oynat/duraklat değiştir
         if (currentSong && currentSong.id === song.id) {
@@ -24,10 +42,16 @@ export function PlayerProvider({ children }) {
             return;
         }
 
+        startSong(song);
+    }
+
+    function startSong(song) {
+        const audio = audioRef.current;
         audio.src = song.audio_file;
-        audio.play();
+        startAudio();
         setCurrentSong(song);
-        setIsPlaying(true);
+        setProgress(0);
+        setDuration(0);
 
         // Şarkı süresi öğrenildiğinde
         audio.onloadedmetadata = () => {
@@ -38,12 +62,24 @@ export function PlayerProvider({ children }) {
         audio.ontimeupdate = () => {
             setProgress(audio.currentTime);
         };
+    }
 
-        // Şarkı bitince
-        audio.onended = () => {
+    function startAudio() {
+        setIsPlaying(true);
+        audioRef.current.play().catch((err) => {
+            // Yüklenirken başka şarkıya geçilirse tarayıcı AbortError verir, bu bir hata değil
+            if (err.name === 'AbortError') return;
+            console.error('Şarkı çalınamadı:', err);
             setIsPlaying(false);
-            setProgress(0);
-        };
+        });
+    }
+
+    function playNext() {
+        if (nextSong) startSong(nextSong);
+    }
+
+    function playPrevious() {
+        if (previousSong) startSong(previousSong);
     }
 
     // Oynat / duraklat
@@ -53,8 +89,7 @@ export function PlayerProvider({ children }) {
             audio.pause();
             setIsPlaying(false);
         } else {
-            audio.play();
-            setIsPlaying(true);
+            startAudio();
         }
     }
 
@@ -78,7 +113,11 @@ export function PlayerProvider({ children }) {
         progress,
         duration,
         volume,
+        hasNext: Boolean(nextSong),
+        hasPrevious: Boolean(previousSong),
         playSong,
+        playNext,
+        playPrevious,
         togglePlay,
         seek,
         setVolume,

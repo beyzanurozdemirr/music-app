@@ -6,14 +6,16 @@ function Favorites() {
     const { favorites, loading } = useFavorites();
     const { playSong } = usePlayer();
 
+    const songs = favorites.map((fav) => fav.song);
+
     if (loading) return <div style={{ padding: '20px', color: 'white' }}>Yükleniyor...</div>;
 
     return (
         <div style={{ padding: '20px', paddingBottom: '100px', color: 'white' }}>
             <h1>Beğenilen Şarkılar</h1>
-            {favorites.length === 0 && <p>Henüz favori şarkın yok. Kalp ikonuna tıklayarak ekleyebilirsin.</p>}
-            {favorites.map((fav) => (
-                <SongCard key={fav.song.id} song={fav.song} onPlay={playSong} />
+            {songs.length === 0 && <p>Henüz favori şarkın yok. Kalp ikonuna tıklayarak ekleyebilirsin.</p>}
+            {songs.map((song) => (
+                <SongCard key={song.id} song={song} onPlay={(selected) => playSong(selected, songs)} />
             ))}
         </div>
     );

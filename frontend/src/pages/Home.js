@@ -70,7 +70,7 @@ function Home() {
             <div>
                 {songs.length === 0 && <p>Henüz şarkı eklenmemiş.</p>}
                 {songs.map((song) => (
-                    <SongCard key={song.id} song={song} onPlay={playSong} />
+                    <SongCard key={song.id} song={song} onPlay={(selected) => playSong(selected, songs)} />
                 ))}
             </div>
         </div>

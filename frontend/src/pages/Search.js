@@ -44,7 +44,7 @@ function Search() {
             {searched && results.length === 0 && <p>Sonuç bulunamadı.</p>}
 
             {results.map((song) => (
-                <SongCard key={song.id} song={song} onPlay={playSong} />
+                <SongCard key={song.id} song={song} onPlay={(selected) => playSong(selected, results)} />
             ))}
         </div>
     );
