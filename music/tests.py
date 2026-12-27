@@ -1,7 +1,7 @@
 from django.contrib.auth.models import User
 from rest_framework.test import APITestCase
 
-from .models import Artist, Song
+from .models import Artist, Favorite, Song
 
 
 class MusicAPITestCase(APITestCase):
@@ -39,3 +39,19 @@ class CatalogPermissionTests(MusicAPITestCase):
         self.client.force_authenticate(self.admin)
         self.assertEqual(self.client.post('/api/artists/', {'name': 'Yeni'}).status_code, 201)
         self.assertEqual(self.client.delete(f'/api/songs/{self.song.id}/').status_code, 204)
+
+
+class FavoriteTests(MusicAPITestCase):
+    def test_same_song_cannot_be_favorited_twice(self):
+        self.client.force_authenticate(self.user)
+        first = self.client.post('/api/favorites/', {'song_id': self.song.id})
+        second = self.client.post('/api/favorites/', {'song_id': self.song.id})
+        self.assertEqual(first.status_code, 201)
+        self.assertEqual(second.status_code, 400)
+        self.assertEqual(Favorite.objects.count(), 1)
+
+    def test_different_users_can_favorite_same_song(self):
+        Favorite.objects.create(user=self.admin, song=self.song)
+        self.client.force_authenticate(self.user)
+        response = self.client.post('/api/favorites/', {'song_id': self.song.id})
+        self.assertEqual(response.status_code, 201)

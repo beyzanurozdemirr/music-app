@@ -54,3 +54,12 @@ class FavoriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = Favorite
         fields = ['id', 'song', 'song_id']
+
+    def validate_song_id(self, song):
+        user = self.context['request'].user
+        existing = Favorite.objects.filter(user=user, song=song)
+        if self.instance:
+            existing = existing.exclude(pk=self.instance.pk)
+        if existing.exists():
+            raise serializers.ValidationError('Bu şarkı zaten favorilerinde.')
+        return song
