@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { FavoritesProvider } from './context/FavoritesContext';
 import { PlayerProvider } from './context/PlayerContext';
 import PrivateRoute from './components/PrivateRoute';
 import Navbar from './components/Navbar';
@@ -24,55 +25,57 @@ function AppLayout({ children }) {
 function App() {
     return (
         <AuthProvider>
-            <PlayerProvider>
-                <BrowserRouter>
-                    <Routes>
-                        <Route path="/login" element={<Login />} />
-                        <Route path="/register" element={<Register />} />
-                        <Route
-                            path="/"
-                            element={
-                                <PrivateRoute>
-                                    <AppLayout><Home /></AppLayout>
-                                </PrivateRoute>
-                            }
-                        />
-                        <Route
-                            path="/search"
-                            element={
-                                <PrivateRoute>
-                                    <AppLayout><Search /></AppLayout>
-                                </PrivateRoute>
-                            }
-                        />
-                        <Route
-                            path="/playlists"
-                            element={
-                                <PrivateRoute>
-                                    <AppLayout><Playlists /></AppLayout>
-                                </PrivateRoute>
-                            }
-                        />
-                        <Route
-                            path="/playlists/:id"
-                            element={
-                                <PrivateRoute>
-                                    <AppLayout><PlaylistDetail /></AppLayout>
-                                </PrivateRoute>
-                            }
-                        />
-                        <Route
-                            path="/favorites"
-                            element={
-                                <PrivateRoute>
-                                    <AppLayout><Favorites /></AppLayout>
-                                </PrivateRoute>
-                            }
-                        />
-                    </Routes>
-                    <Player />
-                </BrowserRouter>
-            </PlayerProvider>
+            <FavoritesProvider>
+                <PlayerProvider>
+                    <BrowserRouter>
+                        <Routes>
+                            <Route path="/login" element={<Login />} />
+                            <Route path="/register" element={<Register />} />
+                            <Route
+                                path="/"
+                                element={
+                                    <PrivateRoute>
+                                        <AppLayout><Home /></AppLayout>
+                                    </PrivateRoute>
+                                }
+                            />
+                            <Route
+                                path="/search"
+                                element={
+                                    <PrivateRoute>
+                                        <AppLayout><Search /></AppLayout>
+                                    </PrivateRoute>
+                                }
+                            />
+                            <Route
+                                path="/playlists"
+                                element={
+                                    <PrivateRoute>
+                                        <AppLayout><Playlists /></AppLayout>
+                                    </PrivateRoute>
+                                }
+                            />
+                            <Route
+                                path="/playlists/:id"
+                                element={
+                                    <PrivateRoute>
+                                        <AppLayout><PlaylistDetail /></AppLayout>
+                                    </PrivateRoute>
+                                }
+                            />
+                            <Route
+                                path="/favorites"
+                                element={
+                                    <PrivateRoute>
+                                        <AppLayout><Favorites /></AppLayout>
+                                    </PrivateRoute>
+                                }
+                            />
+                        </Routes>
+                        <Player />
+                    </BrowserRouter>
+                </PlayerProvider>
+            </FavoritesProvider>
         </AuthProvider>
     );
 }

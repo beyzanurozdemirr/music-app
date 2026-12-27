@@ -1,0 +1,70 @@
+import { createContext, useContext, useEffect, useState } from 'react';
+import api from '../services/api';
+import { useAuth } from './AuthContext';
+
+const FavoritesContext = createContext();
+
+export function useFavorites() {
+    return useContext(FavoritesContext);
+}
+
+async function fetchFavorites() {
+    const res = await api.get('/favorites/');
+    return res.data;
+}
+
+// Favori listesini tek yerde tutar; böylece her SongCard ayrı istek atmaz
+export function FavoritesProvider({ children }) {
+    const { user } = useAuth();
+    const [favorites, setFavorites] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    // Kullanıcı giriş yaptığında favorilerini çek, çıkış yaptığında temizle
+    useEffect(() => {
+        let ignore = false; // Kullanıcı değiştiyse eski isteğin cevabını yok say
+        setFavorites([]);
+        if (!user) return;
+
+        setLoading(true);
+        fetchFavorites()
+            .then((data) => {
+                if (!ignore) setFavorites(data);
+            })
+            .catch((err) => console.error(err))
+            .finally(() => {
+                if (!ignore) setLoading(false);
+            });
+        return () => {
+            ignore = true;
+        };
+    }, [user]);
+
+    function isFavorite(songId) {
+        return favorites.some((fav) => fav.song.id === songId);
+    }
+
+    async function toggleFavorite(songId) {
+        const existing = favorites.find((fav) => fav.song.id === songId);
+        try {
+            if (existing) {
+                await api.delete(`/favorites/${existing.id}/`);
+                setFavorites((prev) => prev.filter((fav) => fav.id !== existing.id));
+            } else {
+                const res = await api.post('/favorites/', { song_id: songId });
+                setFavorites((prev) => [...prev, res.data]);
+            }
+        } catch (err) {
+            console.error('Favori işlemi başarısız:', err);
+            // Liste sunucudakinden farklı kalmış olabilir (örn. başka sekmede değişti), tazele
+            fetchFavorites().then(setFavorites).catch(() => {});
+        }
+    }
+
+    const value = { favorites, loading, isFavorite, toggleFavorite };
+
+    return (
+        <FavoritesContext.Provider value={value}>
+            {children}
+        </FavoritesContext.Provider>
+    );
+}

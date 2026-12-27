@@ -1,38 +1,12 @@
-import { useState, useEffect } from 'react';
-import api from '../services/api';
+import { useFavorites } from '../context/FavoritesContext';
 
 function SongCard({ song, onPlay }) {
-    const [isFavorite, setIsFavorite] = useState(false);
-    const [favoriteId, setFavoriteId] = useState(null);
+    const { isFavorite, toggleFavorite } = useFavorites();
+    const favorite = isFavorite(song.id);
 
-    // Bu şarkının favorilerde olup olmadığını kontrol et
-    useEffect(() => {
-        api.get('/favorites/')
-            .then((res) => {
-                const found = res.data.find((fav) => fav.song.id === song.id);
-                if (found) {
-                    setIsFavorite(true);
-                    setFavoriteId(found.id);
-                }
-            })
-            .catch((err) => console.error(err));
-    }, [song.id]);
-
-    async function toggleFavorite(e) {
+    function handleFavoriteClick(e) {
         e.stopPropagation(); // Kalbe tıklayınca şarkının çalmaya başlamasını engelle
-        try {
-            if (isFavorite) {
-                await api.delete(`/favorites/${favoriteId}/`);
-                setIsFavorite(false);
-                setFavoriteId(null);
-            } else {
-                const res = await api.post('/favorites/', { song_id: song.id });
-                setIsFavorite(true);
-                setFavoriteId(res.data.id);
-            }
-        } catch (err) {
-            console.error('Favori işlemi başarısız:', err);
-        }
+        toggleFavorite(song.id);
     }
 
     return (
@@ -47,17 +21,18 @@ function SongCard({ song, onPlay }) {
             }}
         >
             <button
-                onClick={toggleFavorite}
+                onClick={handleFavoriteClick}
+                aria-label={favorite ? 'Favorilerden çıkar' : 'Favorilere ekle'}
                 style={{
                     background: 'none',
                     border: 'none',
                     fontSize: '18px',
                     cursor: 'pointer',
                     marginRight: '10px',
-                    color: isFavorite ? '#e91e63' : '#888',
+                    color: favorite ? '#e91e63' : '#888',
                 }}
             >
-                {isFavorite ? '♥' : '♡'}
+                {favorite ? '♥' : '♡'}
             </button>
             <div style={{ flex: 1 }}>
                 <div style={{ fontWeight: 'bold' }}>{song.title}</div>
