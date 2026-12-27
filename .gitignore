@@ -8,6 +8,9 @@ venv/
 db.sqlite3
 staticfiles/
 
+# Yüklenen şarkı ve görseller
+/media/
+
 # Ortam değişkenleri
 .env
 
