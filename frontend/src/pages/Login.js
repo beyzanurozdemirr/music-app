@@ -1,22 +1,23 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { getErrorMessages } from '../services/errors';
 
 function Login() {
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
-    const [error, setError] = useState('');
+    const [errors, setErrors] = useState([]);
     const { login } = useAuth();
     const navigate = useNavigate();
 
     async function handleSubmit(e) {
         e.preventDefault(); // Sayfanın yenilenmesini engelliyoruz
-        setError('');
+        setErrors([]);
         try {
             await login(username, password);
             navigate('/'); // Giriş başarılıysa ana sayfaya yönlendir
         } catch (err) {
-            setError('Kullanıcı adı veya şifre hatalı.');
+            setErrors(getErrorMessages(err, 'Kullanıcı adı veya şifre hatalı.'));
         }
     }
 
@@ -42,7 +43,9 @@ function Login() {
                         style={{ width: '100%', padding: '8px' }}
                     />
                 </div>
-                {error && <p style={{ color: 'red' }}>{error}</p>}
+                {errors.map((message) => (
+                    <p key={message} style={{ color: 'red' }}>{message}</p>
+                ))}
                 <button type="submit" style={{ width: '100%', padding: '10px' }}>
                     Giriş Yap
                 </button>

@@ -39,6 +39,11 @@ class RegisterTests(APITestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn('username', response.data)
 
+    def test_error_messages_are_turkish(self):
+        # Arayüz bu mesajları kullanıcıya olduğu gibi gösteriyor
+        response = self.register(username='')
+        self.assertEqual(response.data['username'], ['Bu alan boş bırakılmamalı.'])
+
     def test_cannot_register_as_admin(self):
         self.register(is_staff=True, is_superuser=True)
         user = User.objects.get(username='ayse')

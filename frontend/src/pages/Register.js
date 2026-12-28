@@ -1,24 +1,25 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { getErrorMessages } from '../services/errors';
 
 function Register() {
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [password2, setPassword2] = useState('');
-    const [error, setError] = useState('');
+    const [errors, setErrors] = useState([]);
     const { register } = useAuth();
     const navigate = useNavigate();
 
     async function handleSubmit(e) {
         e.preventDefault();
-        setError('');
+        setErrors([]);
         try {
             await register(username, email, password, password2);
             navigate('/'); // Kayıt + otomatik giriş başarılıysa ana sayfaya git
         } catch (err) {
-            setError('Kayıt başarısız. Bilgileri kontrol et.');
+            setErrors(getErrorMessages(err, 'Kayıt başarısız. Bilgileri kontrol et.'));
         }
     }
 
@@ -62,7 +63,9 @@ function Register() {
                         style={{ width: '100%', padding: '8px' }}
                     />
                 </div>
-                {error && <p style={{ color: 'red' }}>{error}</p>}
+                {errors.map((message) => (
+                    <p key={message} style={{ color: 'red' }}>{message}</p>
+                ))}
                 <button type="submit" style={{ width: '100%', padding: '10px' }}>
                     Kayıt Ol
                 </button>
