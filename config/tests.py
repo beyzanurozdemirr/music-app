@@ -19,7 +19,9 @@ class EnvironmentSettingsTests(SimpleTestCase):
         result = load_settings()
         self.assertTrue(result['DEBUG'])
         self.assertTrue(result['SECRET_KEY'])
-        self.assertEqual(result['CORS_ALLOWED_ORIGINS'], ['http://localhost:3000'])
+        self.assertEqual(
+            result['CORS_ALLOWED_ORIGINS'], ['http://localhost:3000', 'http://127.0.0.1:3000']
+        )
 
     def test_values_are_read_from_environment(self):
         result = load_settings(

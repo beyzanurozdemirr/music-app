@@ -52,7 +52,7 @@ kendiliğinden yüklemez.
 | `DJANGO_DEBUG` | Hata ayıklama modu (`true` / `false`) | `true` |
 | `DJANGO_SECRET_KEY` | Gizli anahtar; debug kapalıyken zorunlu | Yerel anahtar |
 | `DJANGO_ALLOWED_HOSTS` | Virgülle ayrılmış alan adları | Boş |
-| `DJANGO_CORS_ORIGINS` | API'ye erişebilen, virgülle ayrılmış arayüz adresleri | `http://localhost:3000` |
+| `DJANGO_CORS_ORIGINS` | API'ye erişebilen, virgülle ayrılmış arayüz adresleri | `http://localhost:3000,http://127.0.0.1:3000` |
 
 Arayüzün bağlanacağı API adresi `REACT_APP_API_URL` ile değiştirilir (varsayılan
 `http://127.0.0.1:8000/api`). `frontend/.env.local` dosyasına yazılabilir; değer derleme sırasında
