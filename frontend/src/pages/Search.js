@@ -17,17 +17,22 @@ function Search() {
             return;
         }
 
+        let ignore = false; // Arama metni değiştiyse eski isteğin cevabını yok say
         const timer = setTimeout(() => {
             api.get(`/songs/?search=${encodeURIComponent(query)}`)
                 .then((res) => {
+                    if (ignore) return;
                     setResults(res.data);
                     setSearched(true);
                 })
                 .catch((err) => console.error(err));
         }, 400);
 
-        // Kullanıcı yazmaya devam ederse, önceki zamanlayıcıyı iptal et
-        return () => clearTimeout(timer);
+        // Kullanıcı yazmaya devam ederse, önceki aramayı iptal et
+        return () => {
+            ignore = true;
+            clearTimeout(timer);
+        };
     }, [query]);
 
     return (
