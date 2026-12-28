@@ -1,0 +1,28 @@
+# Backend'i Render'da yayınlamak için gereken ayarlar
+services:
+  - type: web
+    name: aurary-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi:application
+    healthCheckPath: /api/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.5
+      - key: DJANGO_DEBUG
+        value: "false"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_CORS_ORIGINS
+        value: https://music-app-tau-lime.vercel.app
+      # Değeri "sync: false" olanları Render kurulum sırasında sorar
+      - key: DATABASE_URL
+        sync: false
+      - key: DJANGO_SUPERUSER_USERNAME
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false

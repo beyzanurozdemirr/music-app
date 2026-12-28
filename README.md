@@ -51,12 +51,30 @@ kendiliğinden yüklemez.
 | --- | --- | --- |
 | `DJANGO_DEBUG` | Hata ayıklama modu (`true` / `false`) | `true` |
 | `DJANGO_SECRET_KEY` | Gizli anahtar; debug kapalıyken zorunlu | Yerel anahtar |
+| `DATABASE_URL` | Veritabanı adresi, ör. `postgresql://...` | Yerel SQLite dosyası |
 | `DJANGO_ALLOWED_HOSTS` | Virgülle ayrılmış alan adları | Boş |
 | `DJANGO_CORS_ORIGINS` | API'ye erişebilen, virgülle ayrılmış arayüz adresleri | `http://localhost:3000,http://127.0.0.1:3000` |
 
 Arayüzün bağlanacağı API adresi `REACT_APP_API_URL` ile değiştirilir (varsayılan
 `http://127.0.0.1:8000/api`). `frontend/.env.local` dosyasına yazılabilir; değer derleme sırasında
 okunduğu için değişiklikten sonra `npm start` veya `npm run build` yeniden çalıştırılmalıdır.
+
+## Yayına alma
+
+Arayüz Vercel'de, backend ayrı bir sunucuda çalışır. Backend yayında değilse sitede
+"Sunucuya ulaşılamadı" hatası görünür.
+
+1. [Neon](https://neon.tech) üzerinde bir PostgreSQL veritabanı oluştur ve bağlantı adresini kopyala.
+2. [Render](https://render.com) üzerinde **New > Blueprint** ile bu depoyu seç. Ayarlar `render.yaml`
+   dosyasından gelir; sorulan `DATABASE_URL` alanına Neon adresini, `DJANGO_SUPERUSER_*` alanlarına
+   yönetici bilgilerini yaz.
+3. Vercel'de projenin **Settings > Environment Variables** bölümüne `REACT_APP_API_URL` ekle; değeri
+   Render'ın verdiği adresin sonuna `/api` eklenmiş hâlidir (ör. `https://<servis>.onrender.com/api`).
+4. Vercel'de son yayını **Redeploy** ile yeniden derle.
+
+Arayüzün adresi değişirse Render'daki `DJANGO_CORS_ORIGINS` değerini de güncelle. Render'ın ücretsiz
+planında disk kalıcı değildir: yönetim panelinden yüklenen şarkı ve görseller sunucu yeniden
+başlayınca silinir, uyuyan sunucunun ilk isteğe cevabı da yaklaşık bir dakika sürebilir.
 
 ## API uçları
 
