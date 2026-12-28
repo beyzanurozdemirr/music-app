@@ -42,6 +42,18 @@ npm start
 
 Uygulama `http://localhost:3000` adresinde açılır.
 
+## Ortam değişkenleri
+
+Yerel geliştirmede hiçbirini tanımlamak gerekmez. Django bunları terminalden okur, `.env` dosyasını
+kendiliğinden yüklemez.
+
+| Değişken | Açıklama | Varsayılan |
+| --- | --- | --- |
+| `DJANGO_DEBUG` | Hata ayıklama modu (`true` / `false`) | `true` |
+| `DJANGO_SECRET_KEY` | Gizli anahtar; debug kapalıyken zorunlu | Yerel anahtar |
+| `DJANGO_ALLOWED_HOSTS` | Virgülle ayrılmış alan adları | Boş |
+| `DJANGO_CORS_ORIGINS` | API'ye erişebilen, virgülle ayrılmış arayüz adresleri | `http://localhost:3000` |
+
 ## API uçları
 
 Tüm adresler `/api/` ile başlar. Giriş gerektiren isteklerde
