@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { useAuth } from './AuthContext';
 
 const PlayerContext = createContext();
 
@@ -7,6 +8,7 @@ export function usePlayer() {
 }
 
 export function PlayerProvider({ children }) {
+    const { user } = useAuth();
     const audioRef = useRef(new Audio());
     const [currentSong, setCurrentSong] = useState(null);
     const [isPlaying, setIsPlaying] = useState(false);
@@ -18,6 +20,18 @@ export function PlayerProvider({ children }) {
     const currentIndex = queue.findIndex((song) => song.id === currentSong?.id);
     const previousSong = queue[currentIndex - 1];
     const nextSong = queue[currentIndex + 1];
+
+    // Kullanıcı çıkış yapınca müziği durdur ve player'ı kapat
+    useEffect(() => {
+        if (!user) return;
+        const audio = audioRef.current;
+        return () => {
+            audio.pause();
+            setCurrentSong(null);
+            setQueue([]);
+            setIsPlaying(false);
+        };
+    }, [user]);
 
     // Şarkı bitince sıradakine geç, sırada şarkı yoksa dur.
     // Her render'da yenileniyor ki güncel sırayı kullansın.

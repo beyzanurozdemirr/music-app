@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import Player from '../components/Player';
+import { AuthProvider, useAuth } from './AuthContext';
 import { PlayerProvider, usePlayer } from './PlayerContext';
 
 const songs = ['Birinci', 'İkinci', 'Üçüncü'].map((title, i) => ({
@@ -9,12 +10,21 @@ const songs = ['Birinci', 'İkinci', 'Üçüncü'].map((title, i) => ({
 let audio;
 
 beforeEach(() => {
+    localStorage.setItem('access_token', 'token');
     // jsdom ses çalamadığı için sahte bir Audio nesnesi kullanıyoruz
     audio = { play: jest.fn(() => Promise.resolve()), pause: jest.fn() };
     jest.spyOn(window, 'Audio').mockImplementation(() => audio);
 });
 
-afterEach(() => jest.restoreAllMocks());
+afterEach(() => {
+    localStorage.clear();
+    jest.restoreAllMocks();
+});
+
+function LogoutButton() {
+    const { logout } = useAuth();
+    return <button onClick={logout}>Çıkış Yap</button>;
+}
 
 function SongList({ list }) {
     const { playSong } = usePlayer();
@@ -25,10 +35,13 @@ function SongList({ list }) {
 
 function renderPlayer(list) {
     render(
-        <PlayerProvider>
-            <SongList list={list} />
-            <Player />
-        </PlayerProvider>
+        <AuthProvider>
+            <PlayerProvider>
+                <SongList list={list} />
+                <LogoutButton />
+                <Player />
+            </PlayerProvider>
+        </AuthProvider>
     );
 }
 
@@ -79,4 +92,14 @@ test('şarkı çalınamazsa düğme tekrar Oynat olur', async () => {
     renderPlayer(songs);
     fireEvent.click(screen.getByText('Çal 1'));
     expect(await screen.findByText('▶ Oynat')).toBeInTheDocument();
+});
+
+test('çıkış yapınca müzik durur ve player kapanır', () => {
+    renderPlayer(songs);
+    fireEvent.click(screen.getByText('Çal 1'));
+    expect(audio.pause).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText('Çıkış Yap'));
+    expect(audio.pause).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText('Birinci')).not.toBeInTheDocument();
 });
