@@ -1,7 +1,7 @@
 import axios from 'axios';
 
-// Django backend'imizin adresi
-const API_BASE_URL = 'http://127.0.0.1:8000/api';
+// Django backend'imizin adresi. REACT_APP_API_URL tanımlı değilse yerel sunucu kullanılır
+const API_BASE_URL = (process.env.REACT_APP_API_URL || 'http://127.0.0.1:8000/api').replace(/\/+$/, '');
 
 const api = axios.create({
     baseURL: API_BASE_URL,

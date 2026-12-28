@@ -54,6 +54,10 @@ kendiliğinden yüklemez.
 | `DJANGO_ALLOWED_HOSTS` | Virgülle ayrılmış alan adları | Boş |
 | `DJANGO_CORS_ORIGINS` | API'ye erişebilen, virgülle ayrılmış arayüz adresleri | `http://localhost:3000` |
 
+Arayüzün bağlanacağı API adresi `REACT_APP_API_URL` ile değiştirilir (varsayılan
+`http://127.0.0.1:8000/api`). `frontend/.env.local` dosyasına yazılabilir; değer derleme sırasında
+okunduğu için değişiklikten sonra `npm start` veya `npm run build` yeniden çalıştırılmalıdır.
+
 ## API uçları
 
 Tüm adresler `/api/` ile başlar. Giriş gerektiren isteklerde
