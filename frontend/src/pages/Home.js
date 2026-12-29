@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import api from '../services/api';
 import { usePlayer } from '../context/PlayerContext';
 import { useAuth } from '../context/AuthContext';
+import { getErrorMessages } from '../services/errors';
 import SongCard from '../components/SongCard';
 import AlbumCard from '../components/AlbumCard';
 import ArtistCard from '../components/ArtistCard';
@@ -11,13 +12,17 @@ function Home() {
     const [albums, setAlbums] = useState([]);
     const [artists, setArtists] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const [attempt, setAttempt] = useState(0); // Artınca veriler yeniden çekilir
 
     const { playSong } = usePlayer();
     const { user, logout } = useAuth();
 
-    // Sayfa ilk açıldığında verileri çek
+    // Sayfa ilk açıldığında ve "Tekrar dene"ye basılınca verileri çek
     useEffect(() => {
         async function fetchData() {
+            setLoading(true);
+            setError('');
             try {
                 const [songsRes, albumsRes, artistsRes] = await Promise.all([
                     api.get('/songs/'),
@@ -29,15 +34,26 @@ function Home() {
                 setArtists(artistsRes.data);
             } catch (err) {
                 console.error('Veri çekerken hata oluştu:', err);
+                setError(getErrorMessages(err, 'Şarkılar yüklenemedi.')[0]);
             } finally {
                 setLoading(false);
             }
         }
         fetchData();
-    }, []);
+    }, [attempt]);
 
     if (loading) {
         return <div style={{ padding: '20px', color: 'white' }}>Yükleniyor...</div>;
+    }
+
+    // Hata varken listeler boş göründüğü için "şarkı eklenmemiş" demek yanıltıcı olur
+    if (error) {
+        return (
+            <div style={{ padding: '20px', color: 'white' }}>
+                <p role="alert">{error}</p>
+                <button onClick={() => setAttempt(attempt + 1)}>Tekrar dene</button>
+            </div>
+        );
     }
 
     return (
