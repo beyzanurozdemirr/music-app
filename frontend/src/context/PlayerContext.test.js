@@ -94,6 +94,19 @@ test('şarkı çalınamazsa düğme tekrar Oynat olur', async () => {
     expect(await screen.findByText('▶ Oynat')).toBeInTheDocument();
 });
 
+test('müzik dışarıdan durdurulup başlatılınca düğme güncellenir', () => {
+    renderPlayer(songs);
+    fireEvent.click(screen.getByText('Çal 1'));
+
+    act(() => audio.onpause());
+    fireEvent.click(screen.getByText('▶ Oynat'));
+    expect(audio.play).toHaveBeenCalledTimes(2);
+
+    act(() => audio.onpause());
+    act(() => audio.onplay());
+    expect(screen.getByText('⏸ Duraklat')).toBeInTheDocument();
+});
+
 test('çıkış yapınca müzik durur ve player kapanır', () => {
     renderPlayer(songs);
     fireEvent.click(screen.getByText('Çal 1'));

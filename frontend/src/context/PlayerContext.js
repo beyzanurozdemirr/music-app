@@ -33,6 +33,14 @@ export function PlayerProvider({ children }) {
         };
     }, [user]);
 
+    // Müzik uygulama dışından da durabilir (medya tuşları, kulaklığın çıkması);
+    // düğmenin gerçek durumu göstermesi için tarayıcıyı dinliyoruz
+    useEffect(() => {
+        const audio = audioRef.current;
+        audio.onplay = () => setIsPlaying(true);
+        audio.onpause = () => setIsPlaying(false);
+    }, []);
+
     // Şarkı bitince sıradakine geç, sırada şarkı yoksa dur.
     // Her render'da yenileniyor ki güncel sırayı kullansın.
     useEffect(() => {
