@@ -1,16 +1,28 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
+import { getErrorMessages } from '../services/errors';
+
+// Ayrıntıyı konsola yazar, kullanıcıya gösterilecek mesajı döndürür
+function describeError(err, fallback) {
+    console.error(fallback, err);
+    return getErrorMessages(err, fallback)[0];
+}
 
 function Playlists() {
     const [playlists, setPlaylists] = useState([]);
     const [newName, setNewName] = useState('');
     const [loading, setLoading] = useState(true);
+    const [loaded, setLoaded] = useState(false); // Liste en az bir kez alınabildi mi
+    const [error, setError] = useState('');
 
     function loadPlaylists() {
         api.get('/playlists/')
-            .then((res) => setPlaylists(res.data))
-            .catch((err) => console.error(err))
+            .then((res) => {
+                setPlaylists(res.data);
+                setLoaded(true);
+            })
+            .catch((err) => setError(describeError(err, 'Playlistler yüklenemedi.')))
             .finally(() => setLoading(false));
     }
 
@@ -21,22 +33,24 @@ function Playlists() {
     async function handleCreate(e) {
         e.preventDefault();
         if (newName.trim() === '') return;
+        setError('');
         try {
             await api.post('/playlists/', { name: newName });
             setNewName('');
             loadPlaylists(); // Listeyi tazele
         } catch (err) {
-            console.error('Playlist oluşturulamadı:', err);
+            setError(describeError(err, 'Playlist oluşturulamadı.'));
         }
     }
 
     async function handleDelete(id) {
         if (!window.confirm('Bu playlist\'i silmek istediğine emin misin?')) return;
+        setError('');
         try {
             await api.delete(`/playlists/${id}/`);
             loadPlaylists();
         } catch (err) {
-            console.error('Playlist silinemedi:', err);
+            setError(describeError(err, 'Playlist silinemedi.'));
         }
     }
 
@@ -57,7 +71,9 @@ function Playlists() {
                 <button type="submit" style={{ padding: '10px 16px' }}>Oluştur</button>
             </form>
 
-            {playlists.length === 0 && <p>Henüz bir playlist oluşturmadın.</p>}
+            {error && <p role="alert" style={{ color: 'red' }}>{error}</p>}
+
+            {loaded && playlists.length === 0 && <p>Henüz bir playlist oluşturmadın.</p>}
 
             {playlists.map((playlist) => (
                 <div
