@@ -1,11 +1,12 @@
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
+from django.core.exceptions import ValidationError
 from rest_framework import serializers
 
 
 class RegisterSerializer(serializers.ModelSerializer):
     """Yeni kullanıcı kaydı için kullanılan serializer."""
-    password = serializers.CharField(write_only=True, validators=[validate_password])
+    password = serializers.CharField(write_only=True)
     password2 = serializers.CharField(write_only=True)
 
     class Meta:
@@ -16,6 +17,12 @@ class RegisterSerializer(serializers.ModelSerializer):
         # İki şifre alanının aynı olduğunu kontrol ediyoruz
         if attrs['password'] != attrs['password2']:
             raise serializers.ValidationError({"password": "Şifreler eşleşmiyor."})
+        # Kullanıcıyı da veriyoruz ki şifrenin ada veya e-postaya benzerliği denetlensin
+        user = User(username=attrs['username'], email=attrs.get('email', ''))
+        try:
+            validate_password(attrs['password'], user)
+        except ValidationError as err:
+            raise serializers.ValidationError({"password": err.messages})
         return attrs
 
     def create(self, validated_data):

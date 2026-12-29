@@ -26,6 +26,12 @@ class RegisterTests(APITestCase):
         cases = {
             'şifreler farklı': {'password2': 'Baska-Sifre-42'},
             'şifre zayıf': {'password': '12345', 'password2': '12345'},
+            'şifre kullanıcı adıyla aynı': {
+                'username': 'aysenur-yilmaz', 'password': 'aysenur-yilmaz', 'password2': 'aysenur-yilmaz',
+            },
+            'şifre e-postaya benziyor': {
+                'email': 'mavi-kelebek@example.com', 'password': 'mavi-kelebek', 'password2': 'mavi-kelebek',
+            },
             'kullanıcı adı boş': {'username': ''},
         }
         for name, changes in cases.items():
