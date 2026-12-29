@@ -85,6 +85,23 @@ class PlaylistTests(MusicAPITestCase):
         self.assertEqual(self.client.get(f'/api/playlists/{self.playlist.id}/').status_code, 404)
 
 
+class OrderingTests(MusicAPITestCase):
+    def test_songs_follow_order_then_id(self):
+        second = self.create_song('İkinci')
+        first = self.create_song('İlk')
+        Song.objects.filter(id__in=[self.song.id, second.id]).update(order=5)
+        expected = [first.id, self.song.id, second.id]
+
+        playlist = Playlist.objects.create(user=self.user, name='Listem')
+        playlist.songs.set([second, self.song, first])
+        self.client.force_authenticate(self.user)
+
+        songs = self.client.get('/api/songs/').data
+        self.assertEqual([song['id'] for song in songs], expected)
+        songs = self.client.get(f'/api/playlists/{playlist.id}/').data['songs']
+        self.assertEqual([song['id'] for song in songs], expected)
+
+
 class QueryCountTests(MusicAPITestCase):
     def test_song_list_uses_single_query(self):
         for i in range(5):
