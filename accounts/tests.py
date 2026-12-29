@@ -44,6 +44,10 @@ class RegisterTests(APITestCase):
         response = self.register(username='')
         self.assertEqual(response.data['username'], ['Bu alan boş bırakılmamalı.'])
 
+    def test_expired_token_does_not_block_registration(self):
+        self.client.credentials(HTTP_AUTHORIZATION='Bearer suresi-dolmus-token')
+        self.assertEqual(self.register().status_code, 201)
+
     def test_cannot_register_as_admin(self):
         self.register(is_staff=True, is_superuser=True)
         user = User.objects.get(username='ayse')
