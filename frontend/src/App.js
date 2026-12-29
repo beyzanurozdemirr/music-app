@@ -12,6 +12,7 @@ import Search from './pages/Search';
 import Playlists from './pages/Playlists';
 import PlaylistDetail from './pages/PlaylistDetail';
 import Favorites from './pages/Favorites';
+import NotFound from './pages/NotFound';
 
 function AppLayout({ children }) {
     return (
@@ -71,6 +72,7 @@ function App() {
                                     </PrivateRoute>
                                 }
                             />
+                            <Route path="*" element={<NotFound />} />
                         </Routes>
                         <Player />
                     </BrowserRouter>
