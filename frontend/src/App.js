@@ -8,6 +8,7 @@ import Player from './components/Player';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Home from './pages/Home';
+import AlbumDetail from './pages/AlbumDetail';
 import Search from './pages/Search';
 import Playlists from './pages/Playlists';
 import PlaylistDetail from './pages/PlaylistDetail';
@@ -37,6 +38,14 @@ function App() {
                                 element={
                                     <PrivateRoute>
                                         <AppLayout><Home /></AppLayout>
+                                    </PrivateRoute>
+                                }
+                            />
+                            <Route
+                                path="/albums/:id"
+                                element={
+                                    <PrivateRoute>
+                                        <AppLayout><AlbumDetail /></AppLayout>
                                     </PrivateRoute>
                                 }
                             />

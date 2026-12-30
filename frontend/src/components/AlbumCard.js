@@ -1,7 +1,11 @@
+import { Link } from 'react-router-dom';
+
 function AlbumCard({ album }) {
     return (
-        <div
+        <Link
+            to={`/albums/${album.id}`}
             style={{
+                color: 'white',
                 width: '160px',
                 marginRight: '16px',
                 display: 'inline-block',
@@ -35,7 +39,7 @@ function AlbumCard({ album }) {
                 {album.title}
             </div>
             <div style={{ fontSize: '12px', color: '#aaa' }}>{album.artist_name}</div>
-        </div>
+        </Link>
     );
 }
 
