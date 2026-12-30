@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import api from '../services/api';
+import { describeError } from '../services/errors';
 import { useAuth } from './AuthContext';
 
 const FavoritesContext = createContext();
@@ -18,11 +19,14 @@ export function FavoritesProvider({ children }) {
     const { user } = useAuth();
     const [favorites, setFavorites] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState(''); // Liste yüklenemediyse nedeni
+    const [attempt, setAttempt] = useState(0); // Artınca liste yeniden çekilir
 
     // Kullanıcı giriş yaptığında favorilerini çek, çıkış yaptığında temizle
     useEffect(() => {
         let ignore = false; // Kullanıcı değiştiyse eski isteğin cevabını yok say
         setFavorites([]);
+        setError('');
         if (!user) return;
 
         setLoading(true);
@@ -30,14 +34,20 @@ export function FavoritesProvider({ children }) {
             .then((data) => {
                 if (!ignore) setFavorites(data);
             })
-            .catch((err) => console.error(err))
+            .catch((err) => {
+                if (!ignore) setError(describeError(err, 'Favoriler yüklenemedi.'));
+            })
             .finally(() => {
                 if (!ignore) setLoading(false);
             });
         return () => {
             ignore = true;
         };
-    }, [user]);
+    }, [user, attempt]);
+
+    function reload() {
+        setAttempt((prev) => prev + 1);
+    }
 
     function isFavorite(songId) {
         return favorites.some((fav) => fav.song.id === songId);
@@ -56,11 +66,16 @@ export function FavoritesProvider({ children }) {
         } catch (err) {
             console.error('Favori işlemi başarısız:', err);
             // Liste sunucudakinden farklı kalmış olabilir (örn. başka sekmede değişti), tazele
-            fetchFavorites().then(setFavorites).catch(() => {});
+            fetchFavorites()
+                .then((data) => {
+                    setFavorites(data);
+                    setError('');
+                })
+                .catch(() => {});
         }
     }
 
-    const value = { favorites, loading, isFavorite, toggleFavorite };
+    const value = { favorites, loading, error, reload, isFavorite, toggleFavorite };
 
     return (
         <FavoritesContext.Provider value={value}>
