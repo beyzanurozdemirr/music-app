@@ -116,3 +116,20 @@ test('çıkış yapınca müzik durur ve player kapanır', () => {
     expect(audio.pause).toHaveBeenCalledTimes(1);
     expect(screen.queryByText('Birinci')).not.toBeInTheDocument();
 });
+
+test('ses seviyesi hatırlanır', () => {
+    localStorage.setItem('volume', '0.3');
+    renderPlayer(songs);
+    fireEvent.click(screen.getByText('Çal 1'));
+    expect(audio.volume).toBe(0.3);
+
+    fireEvent.change(screen.getByLabelText('Ses seviyesi'), { target: { value: '0.5' } });
+    expect(audio.volume).toBe(0.5);
+    expect(localStorage.getItem('volume')).toBe('0.5');
+});
+
+test('kayıtlı ses seviyesi bozuksa tam ses kullanılır', () => {
+    localStorage.setItem('volume', 'bozuk');
+    renderPlayer(songs);
+    expect(audio.volume).toBe(1);
+});

@@ -7,6 +7,12 @@ export function usePlayer() {
     return useContext(PlayerContext);
 }
 
+// Son seçilen ses seviyesini okur; kayıt yoksa veya bozuksa tam ses kullanılır
+function readSavedVolume() {
+    const saved = parseFloat(localStorage.getItem('volume'));
+    return saved >= 0 && saved <= 1 ? saved : 1;
+}
+
 export function PlayerProvider({ children }) {
     const { user } = useAuth();
     const audioRef = useRef(new Audio());
@@ -14,7 +20,7 @@ export function PlayerProvider({ children }) {
     const [isPlaying, setIsPlaying] = useState(false);
     const [progress, setProgress] = useState(0);   // saniye cinsinden, şu an nerede
     const [duration, setDuration] = useState(0);    // saniye cinsinden, toplam süre
-    const [volume, setVolumeState] = useState(1);    // 0 ile 1 arası
+    const [volume, setVolumeState] = useState(readSavedVolume); // 0 ile 1 arası
     const [queue, setQueue] = useState([]);          // şu an çalınan listedeki şarkılar
 
     const currentIndex = queue.findIndex((song) => song.id === currentSong?.id);
@@ -32,6 +38,11 @@ export function PlayerProvider({ children }) {
             setIsPlaying(false);
         };
     }, [user]);
+
+    // Ses seviyesini açılışta ve her değişiklikte tarayıcıya uygula
+    useEffect(() => {
+        audioRef.current.volume = volume;
+    }, [volume]);
 
     // Müzik uygulama dışından da durabilir (medya tuşları, kulaklığın çıkması);
     // düğmenin gerçek durumu göstermesi için tarayıcıyı dinliyoruz
@@ -124,8 +135,7 @@ export function PlayerProvider({ children }) {
 
     // Ses seviyesini ayarla (0 ile 1 arası)
     function setVolume(value) {
-        const audio = audioRef.current;
-        audio.volume = value;
+        localStorage.setItem('volume', value); // Sayfa yenilenince de hatırlansın
         setVolumeState(value);
     }
 

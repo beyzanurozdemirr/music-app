@@ -63,6 +63,7 @@ function Player() {
                     max={1}
                     step={0.01}
                     value={volume}
+                    aria-label="Ses seviyesi"
                     onChange={(e) => setVolume(Number(e.target.value))}
                     style={{ width: '100px' }}
                 />
