@@ -1,13 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
-import { getErrorMessages } from '../services/errors';
-
-// Ayrıntıyı konsola yazar, kullanıcıya gösterilecek mesajı döndürür
-function describeError(err, fallback) {
-    console.error(fallback, err);
-    return getErrorMessages(err, fallback)[0];
-}
+import { describeError } from '../services/errors';
 
 function Playlists() {
     const [playlists, setPlaylists] = useState([]);

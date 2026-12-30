@@ -22,3 +22,9 @@ export function getErrorMessages(err, fallback) {
     );
     return messages.length > 0 ? messages : [fallback];
 }
+
+// Ayrıntıyı konsola yazar, kullanıcıya gösterilecek tek mesajı döndürür
+export function describeError(err, fallback) {
+    console.error(fallback, err);
+    return getErrorMessages(err, fallback)[0];
+}

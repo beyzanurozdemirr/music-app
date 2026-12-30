@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import api from '../services/api';
 import { usePlayer } from '../context/PlayerContext';
+import { describeError } from '../services/errors';
 import SongCard from '../components/SongCard';
 
 function PlaylistDetail() {
@@ -9,16 +10,19 @@ function PlaylistDetail() {
     const [playlist, setPlaylist] = useState(null);
     const [allSongs, setAllSongs] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
     const { playSong } = usePlayer();
 
     function loadPlaylist() {
         api.get(`/playlists/${id}/`)
             .then((res) => setPlaylist(res.data))
-            .catch((err) => console.error(err));
+            .catch((err) => setError(describeError(err, 'Playlist yenilenemedi.')));
     }
 
     useEffect(() => {
         setLoading(true);
+        setError('');
+        setPlaylist(null);
         Promise.all([
             api.get(`/playlists/${id}/`),
             api.get('/songs/'),
@@ -27,30 +31,39 @@ function PlaylistDetail() {
                 setPlaylist(playlistRes.data);
                 setAllSongs(songsRes.data);
             })
-            .catch((err) => console.error(err))
+            .catch((err) => setError(describeError(err, 'Playlist bulunamadı.')))
             .finally(() => setLoading(false));
     }, [id]);
 
     async function handleAddSong(songId) {
+        setError('');
         try {
             await api.post(`/playlists/${id}/add_song/`, { song_id: songId });
             loadPlaylist();
         } catch (err) {
-            console.error('Şarkı eklenemedi:', err);
+            setError(describeError(err, 'Şarkı eklenemedi.'));
         }
     }
 
     async function handleRemoveSong(songId) {
+        setError('');
         try {
             await api.post(`/playlists/${id}/remove_song/`, { song_id: songId });
             loadPlaylist();
         } catch (err) {
-            console.error('Şarkı çıkarılamadı:', err);
+            setError(describeError(err, 'Şarkı çıkarılamadı.'));
         }
     }
 
     if (loading) return <div style={{ padding: '20px', color: 'white' }}>Yükleniyor...</div>;
-    if (!playlist) return <div style={{ padding: '20px', color: 'white' }}>Playlist bulunamadı.</div>;
+    if (!playlist) {
+        return (
+            <div style={{ padding: '20px', color: 'white' }}>
+                <p role="alert">{error}</p>
+                <Link to="/playlists">← Playlistlerime dön</Link>
+            </div>
+        );
+    }
 
     // Playlist'te henüz olmayan şarkıları buluyoruz (ekleme listesi için)
     const playlistSongIds = playlist.songs.map((s) => s.id);
@@ -61,6 +74,7 @@ function PlaylistDetail() {
             <Link to="/playlists" style={{ color: '#1db954' }}>← Playlistlerime dön</Link>
             <h1>{playlist.name}</h1>
             <p style={{ color: '#aaa' }}>{playlist.song_count} şarkı</p>
+            {error && <p role="alert" style={{ color: 'red' }}>{error}</p>}
 
             <h3 style={{ marginTop: '24px' }}>Şarkılar</h3>
             {playlist.songs.length === 0 && <p>Bu playlist'te henüz şarkı yok.</p>}
