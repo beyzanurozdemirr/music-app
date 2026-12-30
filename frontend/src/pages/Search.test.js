@@ -44,3 +44,21 @@ test('arama kutusu temizlenince bekleyen cevap gösterilmez', async () => {
     await act(async () => answers['/songs/?search=a']('Eski sonuç'));
     expect(screen.queryByText('Eski sonuç')).not.toBeInTheDocument();
 });
+
+test('arama başarısız olursa hata gösterilir, eski sonuçlar kalmaz', async () => {
+    const log = jest.spyOn(console, 'error').mockImplementation(() => {});
+    render(<Search />);
+    type('a');
+    await act(async () => answers['/songs/?search=a']('Eski sonuç'));
+
+    api.get.mockRejectedValue(new Error('Network Error'));
+    await act(async () => type('ab'));
+    expect(screen.getByRole('alert')).toHaveTextContent('Sunucuya ulaşılamadı');
+    expect(screen.queryByText('Eski sonuç')).not.toBeInTheDocument();
+    expect(screen.queryByText('Sonuç bulunamadı.')).not.toBeInTheDocument();
+
+    // Yeni bir arama yazılınca hata silinir
+    type('');
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    log.mockRestore();
+});
