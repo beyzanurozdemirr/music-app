@@ -8,7 +8,6 @@ from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.test import RequestFactory, SimpleTestCase
 from django.urls import resolve
-from django.views.static import serve
 
 
 def load_settings(**env):
@@ -58,13 +57,54 @@ class EnvironmentSettingsTests(SimpleTestCase):
 
 
 class MediaTests(SimpleTestCase):
-    def test_media_is_served_when_debug_is_off(self):
-        # Testler DEBUG=False ile çalışır
+    # Testler DEBUG=False ile çalışır
+    def get(self, **headers):
+        """10 baytlık örnek dosyayı ister, yanıtı ve içeriğini döndürür."""
+        match = resolve('/media/ornek.mp3')
         with TemporaryDirectory() as folder:
-            (Path(folder) / 'ornek.mp3').write_bytes(b'ses')
-            response = serve(RequestFactory().get('/'), **{
-                **resolve('/media/ornek.mp3').kwargs, 'document_root': folder,
-            })
-            content = b''.join(response.streaming_content)
+            (Path(folder) / 'ornek.mp3').write_bytes(b'0123456789')
+            request = RequestFactory().get('/', headers=headers)
+            response = match.func(request, **{**match.kwargs, 'document_root': folder})
+            content = b''.join(response)
             response.close()  # Windows açık dosyanın silinmesine izin vermiyor
-            self.assertEqual(content, b'ses')
+        return response, content
+
+    def test_media_is_served_when_debug_is_off(self):
+        response, content = self.get()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Accept-Ranges'], 'bytes')
+        self.assertEqual(content, b'0123456789')
+
+    def test_requested_part_is_served(self):
+        cases = {
+            'bytes=4-': (b'456789', 'bytes 4-9/10'),
+            'bytes=2-5': (b'2345', 'bytes 2-5/10'),
+            'bytes=8-99': (b'89', 'bytes 8-9/10'),
+            'bytes=-3': (b'789', 'bytes 7-9/10'),
+        }
+        for value, (expected, content_range) in cases.items():
+            with self.subTest(value):
+                response, content = self.get(Range=value)
+                self.assertEqual(response.status_code, 206)
+                self.assertEqual(content, expected)
+                self.assertEqual(response['Content-Range'], content_range)
+                self.assertEqual(response['Content-Length'], str(len(expected)))
+
+    def test_part_after_end_of_file_is_rejected(self):
+        for value in ('bytes=10-', 'bytes=-0'):
+            with self.subTest(value):
+                response, _ = self.get(Range=value)
+                self.assertEqual(response.status_code, 416)
+                self.assertEqual(response['Content-Range'], 'bytes */10')
+
+    def test_whole_file_is_served_when_part_cannot_be_used(self):
+        cases = {
+            'geçersiz başlık': {'Range': 'bytes=abc'},
+            'ters aralık': {'Range': 'bytes=5-2'},
+            'dosya değişmiş': {'Range': 'bytes=4-', 'If-Range': 'Mon, 01 Jan 2024 00:00:00 GMT'},
+        }
+        for name, headers in cases.items():
+            with self.subTest(name):
+                response, content = self.get(**headers)
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(content, b'0123456789')
