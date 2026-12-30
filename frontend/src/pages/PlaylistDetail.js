@@ -55,6 +55,18 @@ function PlaylistDetail() {
         }
     }
 
+    async function handleRename() {
+        const name = window.prompt('Playlist\'in yeni adı:', playlist.name)?.trim();
+        if (!name || name === playlist.name) return;
+        setError('');
+        try {
+            const res = await api.patch(`/playlists/${id}/`, { name });
+            setPlaylist((prev) => ({ ...prev, name: res.data.name }));
+        } catch (err) {
+            setError(describeError(err, 'Playlist adı değiştirilemedi.'));
+        }
+    }
+
     if (loading) return <div style={{ padding: '20px', color: 'white' }}>Yükleniyor...</div>;
     if (!playlist) {
         return (
@@ -73,6 +85,7 @@ function PlaylistDetail() {
         <div style={{ padding: '20px', paddingBottom: '100px', color: 'white' }}>
             <Link to="/playlists" style={{ color: '#1db954' }}>← Playlistlerime dön</Link>
             <h1>{playlist.name}</h1>
+            <button onClick={handleRename}>Yeniden adlandır</button>
             <p style={{ color: '#aaa' }}>{playlist.song_count} şarkı</p>
             {error && <p role="alert" style={{ color: 'red' }}>{error}</p>}
 

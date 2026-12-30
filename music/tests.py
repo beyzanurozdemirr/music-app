@@ -80,6 +80,14 @@ class PlaylistTests(MusicAPITestCase):
                 with self.subTest(action=action, song_id=song_id):
                     self.assertEqual(self.post(action, song_id).status_code, 404)
 
+    def test_only_owner_can_rename_playlist(self):
+        url = f'/api/playlists/{self.playlist.id}/'
+        self.assertEqual(self.client.patch(url, {'name': 'Yeni ad'}).status_code, 200)
+        self.client.force_authenticate(self.admin)
+        self.assertEqual(self.client.patch(url, {'name': 'Başkasının adı'}).status_code, 404)
+        self.playlist.refresh_from_db()
+        self.assertEqual(self.playlist.name, 'Yeni ad')
+
     def test_other_users_playlist_is_hidden(self):
         self.client.force_authenticate(self.admin)
         self.assertEqual(self.client.get(f'/api/playlists/{self.playlist.id}/').status_code, 404)

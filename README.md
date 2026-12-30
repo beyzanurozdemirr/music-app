@@ -7,7 +7,7 @@ Django REST Framework backend'i ve React arayüzü olan bir müzik dinleme uygul
 - Kayıt olma ve JWT ile giriş; süresi dolan oturum otomatik yenilenir
 - Sanatçı, albüm ve şarkıları listeleme; albüme tıklayınca şarkılarını açma
 - Şarkı adı, sanatçı veya albüme göre arama
-- Çalma listesi oluşturma, şarkı ekleme ve çıkarma
+- Çalma listesi oluşturma, yeniden adlandırma, şarkı ekleme ve çıkarma
 - Şarkıları favorilere ekleme
 - Önceki/sonraki düğmeleri, ilerleme çubuğu ve ses ayarı olan, şarkı bitince sıradakine geçen player
 - Kataloğu (sanatçı, albüm, şarkı) yalnızca yöneticiler değiştirebilir
