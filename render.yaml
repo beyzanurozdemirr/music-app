@@ -6,7 +6,8 @@ services:
     plan: free
     region: frankfurt
     buildCommand: ./build.sh
-    startCommand: gunicorn config.wsgi:application
+    # İş parçacıkları olmadan, şarkı indiren tek bir kişi diğer bütün istekleri bekletir
+    startCommand: gunicorn config.wsgi:application --threads 8
     healthCheckPath: /api/
     envVars:
       - key: PYTHON_VERSION
