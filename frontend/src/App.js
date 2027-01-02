@@ -3,12 +3,14 @@ import { AuthProvider } from './context/AuthContext';
 import { FavoritesProvider } from './context/FavoritesContext';
 import { PlayerProvider } from './context/PlayerContext';
 import PrivateRoute from './components/PrivateRoute';
+import GuestRoute from './components/GuestRoute';
 import Navbar from './components/Navbar';
 import Player from './components/Player';
 import Login from './pages/Login';
 import Register from './pages/Register';
 import Home from './pages/Home';
 import AlbumDetail from './pages/AlbumDetail';
+import ArtistDetail from './pages/ArtistDetail';
 import Search from './pages/Search';
 import Playlists from './pages/Playlists';
 import PlaylistDetail from './pages/PlaylistDetail';
@@ -31,8 +33,8 @@ function App() {
                 <PlayerProvider>
                     <BrowserRouter>
                         <Routes>
-                            <Route path="/login" element={<Login />} />
-                            <Route path="/register" element={<Register />} />
+                            <Route path="/login" element={<GuestRoute><Login /></GuestRoute>} />
+                            <Route path="/register" element={<GuestRoute><Register /></GuestRoute>} />
                             <Route
                                 path="/"
                                 element={
@@ -46,6 +48,14 @@ function App() {
                                 element={
                                     <PrivateRoute>
                                         <AppLayout><AlbumDetail /></AppLayout>
+                                    </PrivateRoute>
+                                }
+                            />
+                            <Route
+                                path="/artists/:id"
+                                element={
+                                    <PrivateRoute>
+                                        <AppLayout><ArtistDetail /></AppLayout>
                                     </PrivateRoute>
                                 }
                             />

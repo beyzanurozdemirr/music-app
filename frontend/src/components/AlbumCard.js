@@ -35,10 +35,10 @@ function AlbumCard({ album }) {
                     'Kapak Yok'
                 )}
             </div>
-            <div style={{ marginTop: '8px', fontWeight: 'bold', fontSize: '14px' }}>
+            <div className="two-lines" style={{ marginTop: '8px', fontWeight: 'bold', fontSize: '14px' }}>
                 {album.title}
             </div>
-            <div style={{ fontSize: '12px', color: '#aaa' }}>{album.artist_name}</div>
+            <div className="two-lines" style={{ fontSize: '12px', color: '#aaa' }}>{album.artist_name}</div>
         </Link>
     );
 }

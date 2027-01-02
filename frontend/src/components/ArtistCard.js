@@ -1,7 +1,11 @@
+import { Link } from 'react-router-dom';
+
 function ArtistCard({ artist }) {
     return (
-        <div
+        <Link
+            to={`/artists/${artist.id}`}
             style={{
+                color: 'white',
                 width: '140px',
                 marginRight: '16px',
                 display: 'inline-block',
@@ -33,10 +37,10 @@ function ArtistCard({ artist }) {
                     'Foto Yok'
                 )}
             </div>
-            <div style={{ marginTop: '8px', fontWeight: 'bold', fontSize: '14px' }}>
+            <div className="two-lines" style={{ marginTop: '8px', fontWeight: 'bold', fontSize: '14px' }}>
                 {artist.name}
             </div>
-        </div>
+        </Link>
     );
 }
 

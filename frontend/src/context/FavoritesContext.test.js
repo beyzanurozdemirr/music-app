@@ -9,6 +9,8 @@ jest.mock('../services/api', () => ({
     default: { get: jest.fn(), post: jest.fn(), delete: jest.fn() },
 }));
 
+jest.mock('./PlayerContext', () => ({ usePlayer: () => ({ currentSong: null }) }));
+
 const songs = [
     { id: 1, title: 'Birinci', artist_name: 'Sanatçı', duration: 60 },
     { id: 2, title: 'İkinci', artist_name: 'Sanatçı', duration: 60 },
@@ -64,4 +66,17 @@ test('işlem başarısız olursa liste sunucudan tazelenir', async () => {
     api.get.mockResolvedValue({ data: songs.map((song) => ({ id: song.id + 9, song })) });
     fireEvent.click(screen.getByLabelText('Favorilere ekle'));
     await waitFor(() => expect(screen.getAllByLabelText('Favorilerden çıkar')).toHaveLength(2));
+    // Şarkı başka yerde zaten eklenmişse istenen olmuş demektir, uyarı çıkmaz
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+
+test('favoriye eklenemezse kullanıcıya nedeni söylenir', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => {});
+    api.post.mockRejectedValue(new Error('Network Error'));
+    renderSongs();
+    await screen.findByLabelText('Favorilerden çıkar');
+
+    fireEvent.click(screen.getByLabelText('Favorilere ekle'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Sunucuya ulaşılamadı');
+    expect(screen.getAllByLabelText('Favorilerden çıkar')).toHaveLength(1);
 });

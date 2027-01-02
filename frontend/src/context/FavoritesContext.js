@@ -20,6 +20,7 @@ export function FavoritesProvider({ children }) {
     const [favorites, setFavorites] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(''); // Liste yüklenemediyse nedeni
+    const [actionError, setActionError] = useState(''); // Ekleme/çıkarma başarısızsa nedeni
     const [attempt, setAttempt] = useState(0); // Artınca liste yeniden çekilir
 
     // Kullanıcı giriş yaptığında favorilerini çek, çıkış yaptığında temizle
@@ -45,6 +46,13 @@ export function FavoritesProvider({ children }) {
         };
     }, [user, attempt]);
 
+    // Uyarı birkaç saniye sonra kendiliğinden kapansın
+    useEffect(() => {
+        if (!actionError) return;
+        const timer = setTimeout(() => setActionError(''), 5000);
+        return () => clearTimeout(timer);
+    }, [actionError]);
+
     function reload() {
         setAttempt((prev) => prev + 1);
     }
@@ -55,6 +63,7 @@ export function FavoritesProvider({ children }) {
 
     async function toggleFavorite(songId) {
         const existing = favorites.find((fav) => fav.song.id === songId);
+        setActionError('');
         try {
             if (existing) {
                 await api.delete(`/favorites/${existing.id}/`);
@@ -64,14 +73,19 @@ export function FavoritesProvider({ children }) {
                 setFavorites((prev) => [...prev, res.data]);
             }
         } catch (err) {
-            console.error('Favori işlemi başarısız:', err);
+            const message = describeError(err, 'Favori işlemi yapılamadı.');
             // Liste sunucudakinden farklı kalmış olabilir (örn. başka sekmede değişti), tazele
-            fetchFavorites()
-                .then((data) => {
-                    setFavorites(data);
-                    setError('');
-                })
-                .catch(() => {});
+            try {
+                const data = await fetchFavorites();
+                setFavorites(data);
+                setError('');
+                // Şarkı zaten istenen durumdaysa kullanıcıyı uyarmaya gerek yok
+                const isNowFavorite = data.some((fav) => fav.song.id === songId);
+                if (isNowFavorite === !existing) return;
+            } catch {
+                // Liste de alınamadı; aşağıdaki mesaj nedeni zaten söylüyor
+            }
+            setActionError(message);
         }
     }
 
@@ -80,6 +94,7 @@ export function FavoritesProvider({ children }) {
     return (
         <FavoritesContext.Provider value={value}>
             {children}
+            {actionError && <div role="alert" className="toast">{actionError}</div>}
         </FavoritesContext.Provider>
     );
 }

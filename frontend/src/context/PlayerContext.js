@@ -21,6 +21,7 @@ export function PlayerProvider({ children }) {
     const [progress, setProgress] = useState(0);   // saniye cinsinden, şu an nerede
     const [duration, setDuration] = useState(0);    // saniye cinsinden, toplam süre
     const [volume, setVolumeState] = useState(readSavedVolume); // 0 ile 1 arası
+    const [error, setError] = useState('');          // şarkı çalınamadıysa kullanıcıya gösterilecek mesaj
     const [queue, setQueue] = useState([]);          // şu an çalınan listedeki şarkılar
 
     const currentIndex = queue.findIndex((song) => song.id === currentSong?.id);
@@ -50,6 +51,11 @@ export function PlayerProvider({ children }) {
         const audio = audioRef.current;
         audio.onplay = () => setIsPlaying(true);
         audio.onpause = () => setIsPlaying(false);
+        // Çalarken bağlantı kesilirse play() hata vermez, bunu tarayıcı haber verir
+        audio.onerror = () => {
+            setIsPlaying(false);
+            setError('Bu şarkı çalınamadı.');
+        };
     }, []);
 
     // Şarkı bitince sıradakine geç, sırada şarkı yoksa dur.
@@ -98,12 +104,17 @@ export function PlayerProvider({ children }) {
     }
 
     function startAudio() {
+        const audio = audioRef.current;
+        setError('');
         setIsPlaying(true);
-        audioRef.current.play().catch((err) => {
+        // Hata almış dosya baştan yüklenmezse "Oynat" bir daha hiç çalışmaz
+        if (audio.error) audio.load();
+        audio.play().catch((err) => {
             // Yüklenirken başka şarkıya geçilirse tarayıcı AbortError verir, bu bir hata değil
             if (err.name === 'AbortError') return;
             console.error('Şarkı çalınamadı:', err);
             setIsPlaying(false);
+            setError('Bu şarkı çalınamadı.');
         });
     }
 
@@ -145,6 +156,7 @@ export function PlayerProvider({ children }) {
         progress,
         duration,
         volume,
+        error,
         hasNext: Boolean(nextSong),
         hasPrevious: Boolean(previousSong),
         playSong,

@@ -16,7 +16,7 @@ function Home() {
     const [attempt, setAttempt] = useState(0); // Artınca veriler yeniden çekilir
 
     const { playSong } = usePlayer();
-    const { user, logout } = useAuth();
+    const { user } = useAuth();
 
     // Sayfa ilk açıldığında ve "Tekrar dene"ye basılınca verileri çek
     useEffect(() => {
@@ -57,13 +57,10 @@ function Home() {
     }
 
     return (
-        <div style={{ padding: '20px', paddingBottom: '100px', color: 'white' }}>
+        <div style={{ padding: '20px', paddingBottom: '120px', color: 'white' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <h1>Ana Sayfa</h1>
-                <div>
-                    <span style={{ marginRight: '12px' }}>Merhaba, {user?.username}</span>
-                    <button onClick={logout}>Çıkış Yap</button>
-                </div>
+                <span>Merhaba, {user?.username}</span>
             </div>
 
             <h2 style={{ marginTop: '30px' }}>Sanatçılar</h2>

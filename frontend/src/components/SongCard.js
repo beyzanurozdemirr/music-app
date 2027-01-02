@@ -1,8 +1,11 @@
 import { useFavorites } from '../context/FavoritesContext';
+import { usePlayer } from '../context/PlayerContext';
 
 function SongCard({ song, onPlay }) {
     const { isFavorite, toggleFavorite } = useFavorites();
+    const { currentSong } = usePlayer();
     const favorite = isFavorite(song.id);
+    const isCurrent = currentSong?.id === song.id; // Player'da açık olan şarkı
 
     function handleFavoriteClick(e) {
         e.stopPropagation(); // Kalbe tıklayınca şarkının çalmaya başlamasını engelle
@@ -29,13 +32,21 @@ function SongCard({ song, onPlay }) {
                     fontSize: '18px',
                     cursor: 'pointer',
                     marginRight: '10px',
+                    width: '46px', // Dolu ve boş kalbin genişliği farklı, yazı kaymasın
                     color: favorite ? '#e91e63' : '#888',
                 }}
             >
                 {favorite ? '♥' : '♡'}
             </button>
-            <div style={{ flex: 1 }}>
-                <div style={{ fontWeight: 'bold' }}>{song.title}</div>
+            <div style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
+                {/* Klavyeyle de seçilebilsin diye düğme; tıklama satırın onClick'ine ulaşıyor */}
+                <button
+                    className="song-title"
+                    aria-current={isCurrent ? 'true' : undefined}
+                    style={{ color: isCurrent ? '#1db954' : 'white' }}
+                >
+                    {song.title}
+                </button>
                 <div style={{ fontSize: '13px', color: '#aaa' }}>
                     {song.artist_name} {song.album_title ? `• ${song.album_title}` : ''}
                 </div>

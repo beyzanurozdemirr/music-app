@@ -51,7 +51,7 @@ function Playlists() {
     if (loading) return <div style={{ padding: '20px', color: 'white' }}>Yükleniyor...</div>;
 
     return (
-        <div style={{ padding: '20px', paddingBottom: '100px', color: 'white' }}>
+        <div style={{ padding: '20px', paddingBottom: '120px', color: 'white' }}>
             <h1>Playlistlerim</h1>
 
             <form onSubmit={handleCreate} style={{ display: 'flex', marginBottom: '24px' }}>
@@ -86,7 +86,7 @@ function Playlists() {
                             ({playlist.song_count} şarkı)
                         </span>
                     </Link>
-                    <button onClick={() => handleDelete(playlist.id)}>Sil</button>
+                    <button className="button-danger" onClick={() => handleDelete(playlist.id)}>Sil</button>
                 </div>
             ))}
         </div>

@@ -21,7 +21,7 @@ function Favorites() {
     }
 
     return (
-        <div style={{ padding: '20px', paddingBottom: '100px', color: 'white' }}>
+        <div style={{ padding: '20px', paddingBottom: '120px', color: 'white' }}>
             <h1>Beğenilen Şarkılar</h1>
             {songs.length === 0 && <p>Henüz favori şarkın yok. Kalp ikonuna tıklayarak ekleyebilirsin.</p>}
             {songs.map((song) => (
