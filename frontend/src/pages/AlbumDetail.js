@@ -45,7 +45,7 @@ function AlbumDetail() {
     if (!album) return <div style={{ padding: '20px', color: 'white' }}>Yükleniyor...</div>;
 
     return (
-        <div style={{ padding: '20px', paddingBottom: '100px', color: 'white' }}>
+        <div style={{ padding: '20px', paddingBottom: '120px', color: 'white' }}>
             <Link to="/">← Ana sayfaya dön</Link>
             <h1>{album.title}</h1>
             <p style={{ color: '#aaa' }}>

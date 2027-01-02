@@ -45,7 +45,7 @@ function Search() {
     }, [query]);
 
     return (
-        <div style={{ padding: '20px', paddingBottom: '100px', color: 'white' }}>
+        <div style={{ padding: '20px', paddingBottom: '120px', color: 'white' }}>
             <h1>Arama</h1>
             <input
                 type="text"

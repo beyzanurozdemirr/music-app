@@ -82,7 +82,7 @@ function PlaylistDetail() {
     const songsNotInPlaylist = allSongs.filter((s) => !playlistSongIds.includes(s.id));
 
     return (
-        <div style={{ padding: '20px', paddingBottom: '100px', color: 'white' }}>
+        <div style={{ padding: '20px', paddingBottom: '120px', color: 'white' }}>
             <Link to="/playlists" style={{ color: '#1db954' }}>← Playlistlerime dön</Link>
             <h1>{playlist.name}</h1>
             <button onClick={handleRename}>Yeniden adlandır</button>
@@ -96,7 +96,11 @@ function PlaylistDetail() {
                     <div style={{ flex: 1 }}>
                         <SongCard song={song} onPlay={(selected) => playSong(selected, playlist.songs)} />
                     </div>
-                    <button onClick={() => handleRemoveSong(song.id)} style={{ marginLeft: '8px' }}>
+                    <button
+                        className="button-danger"
+                        onClick={() => handleRemoveSong(song.id)}
+                        style={{ marginLeft: '8px' }}
+                    >
                         Çıkar
                     </button>
                 </div>

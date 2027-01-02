@@ -92,6 +92,26 @@ test('şarkı çalınamazsa düğme tekrar Oynat olur', async () => {
     renderPlayer(songs);
     fireEvent.click(screen.getByText('Çal 1'));
     expect(await screen.findByText('▶ Oynat')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Bu şarkı çalınamadı.');
+
+    // Başka şarkıya geçince uyarı kalkar
+    audio.play.mockImplementation(() => Promise.resolve());
+    fireEvent.click(next());
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});
+
+test('çalarken bağlantı kesilirse uyarı çıkar, Oynat şarkıyı yeniden yükler', () => {
+    audio.load = jest.fn();
+    renderPlayer(songs);
+    fireEvent.click(screen.getByText('Çal 1'));
+
+    audio.error = { code: 2 };
+    act(() => audio.onerror());
+    expect(screen.getByRole('alert')).toHaveTextContent('Bu şarkı çalınamadı.');
+
+    fireEvent.click(screen.getByText('▶ Oynat'));
+    expect(audio.load).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
 });
 
 test('müzik dışarıdan durdurulup başlatılınca düğme güncellenir', () => {

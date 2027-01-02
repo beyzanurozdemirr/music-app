@@ -18,7 +18,7 @@ class ArtistViewSet(viewsets.ModelViewSet):
     serializer_class = ArtistSerializer
     permission_classes = [IsAdminOrReadOnly]
     filter_backends = [filters.SearchFilter]
-    search_fields = ['name']
+    search_fields = ['name__fold']
 
 
 class AlbumViewSet(viewsets.ModelViewSet):
@@ -28,7 +28,7 @@ class AlbumViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAdminOrReadOnly]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ['artist']
-    search_fields = ['title']
+    search_fields = ['title__fold']
 class SongViewSet(viewsets.ModelViewSet):
     """Şarkılar için CRUD işlemleri + arama."""
     # Sıra numarası aynı olan şarkılar her istekte aynı sırada gelsin diye id de ekleniyor
@@ -37,7 +37,7 @@ class SongViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAdminOrReadOnly]
     filter_backends = [DjangoFilterBackend, filters.SearchFilter]
     filterset_fields = ['artist', 'album']
-    search_fields = ['title', 'artist__name', 'album__title']
+    search_fields = ['title__fold', 'artist__name__fold', 'album__title__fold']
 class PlaylistViewSet(viewsets.ModelViewSet):
     """Kullanıcının kendi çalma listeleri için CRUD işlemleri."""
     serializer_class = PlaylistSerializer
