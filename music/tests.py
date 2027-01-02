@@ -1,7 +1,7 @@
 from django.contrib.auth.models import User
 from rest_framework.test import APITestCase
 
-from .models import Artist, Favorite, Playlist, Song
+from .models import Album, Artist, Favorite, Playlist, Song
 
 
 class MusicAPITestCase(APITestCase):
@@ -108,6 +108,49 @@ class OrderingTests(MusicAPITestCase):
         self.assertEqual([song['id'] for song in songs], expected)
         songs = self.client.get(f'/api/playlists/{playlist.id}/').data['songs']
         self.assertEqual([song['id'] for song in songs], expected)
+
+
+class SearchTests(MusicAPITestCase):
+    def search(self, text, url='/api/songs/'):
+        return [item.get('title') or item['name'] for item in self.client.get(url, {'search': text}).data]
+
+    def test_turkish_letters_and_case_do_not_matter(self):
+        self.create_song('İstanbul Işıkları')
+        self.create_song('ÇÖĞÜR')
+        cases = {
+            'İstanbul Işıkları': ('istanbul', 'İSTANBUL', 'ISTANBUL', 'ışık', 'IŞIK', 'isik', 'ışıkları istanbul'),
+            'ÇÖĞÜR': ('çöğür', 'Çöğür', 'cogur'),
+        }
+        for title, texts in cases.items():
+            for text in texts:
+                with self.subTest(text):
+                    self.assertEqual(self.search(text), [title])
+
+    def test_unrelated_and_special_text_finds_nothing(self):
+        for text in ('ankara', '%', '_'):
+            with self.subTest(text):
+                self.assertEqual(self.search(text), [])
+
+    def test_artist_and_album_names_are_searched(self):
+        album = Album.objects.create(title='Iğdır', artist=self.artist)
+        Song.objects.filter(id=self.song.id).update(album=album)
+        self.assertEqual(self.search('SANATÇI'), ['Şarkı'])
+        self.assertEqual(self.search('ığdır'), ['Şarkı'])
+        self.assertEqual(self.search('igdir', '/api/albums/'), ['Iğdır'])
+        self.assertEqual(self.search('sanatci', '/api/artists/'), ['Sanatçı'])
+
+
+class AlbumCoverTests(MusicAPITestCase):
+    def cover(self):
+        return self.client.get(f'/api/songs/{self.song.id}/').data['album_cover']
+
+    def test_song_shows_album_cover_if_there_is_one(self):
+        self.assertIsNone(self.cover())
+        album = Album.objects.create(title='Albüm', artist=self.artist)
+        Song.objects.filter(id=self.song.id).update(album=album)
+        self.assertIsNone(self.cover())
+        Album.objects.update(cover_image='albums/kapak.png')
+        self.assertEqual(self.cover(), 'http://testserver/media/albums/kapak.png')
 
 
 class QueryCountTests(MusicAPITestCase):
